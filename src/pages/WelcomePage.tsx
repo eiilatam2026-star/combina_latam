@@ -42,7 +42,7 @@ export function WelcomePage() {
                 <UserPlus className="h-6 w-6 text-white" />
               </div>
               Registrar paciente
-              <span className="text-xs font-normal text-cyan-100 mt-1">Añade un caso clínico anonimizado</span>
+              <span className="text-xs font-normal text-cyan-100 mt-1">Acceso directo, sin crear una cuenta</span>
             </Link>
           </div>
 
@@ -54,7 +54,7 @@ export function WelcomePage() {
               <h3 className="text-base font-semibold text-slate-900">Registro seguro y confidencial</h3>
               <p className="mt-1 text-sm text-slate-600 leading-relaxed">
                 La información registrada es almacenada de forma segura para investigación. 
-                Nunca expone información que permita identificar a un paciente. <strong>Cualquiera puede acceder al dashboard</strong> y registrar casos libremente.
+                Los médicos pueden diligenciar y enviar el formulario sin iniciar sesión. El dashboard público muestra únicamente resultados agregados; la base detallada está disponible solo para la administración autorizada.
               </p>
             </div>
           </div>
@@ -66,7 +66,7 @@ export function WelcomePage() {
         <div className="absolute bottom-4 right-4 sm:fixed sm:bottom-6 sm:right-6">
           <Link to="/auth" className="flex items-center text-xs text-slate-400 hover:text-slate-600 bg-white/80 px-3 py-1.5 rounded-full border border-slate-200 shadow-sm transition-colors">
             <Lock className="w-3 h-3 mr-1.5" />
-            Acceso Personal
+            Acceso administrador
           </Link>
         </div>
       )}

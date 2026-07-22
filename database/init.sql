@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS patients_anonymized (
 CREATE TABLE IF NOT EXISTS registrations (
   id SERIAL PRIMARY KEY,
   patient_id INTEGER NOT NULL REFERENCES patients_anonymized(id) ON DELETE CASCADE,
-  investigator_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  investigator_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
   registration_date TIMESTAMP DEFAULT NOW(),
   status TEXT DEFAULT 'DRAFT',
   created_at TIMESTAMP DEFAULT NOW()

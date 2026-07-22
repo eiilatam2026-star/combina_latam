@@ -7,7 +7,7 @@ COMBINA-LATAM procesa información clínica seudonimizada. No publique vulnerabi
 - Mantener el repositorio privado.
 - No confirmar archivos `.env*` salvo `.env.example`.
 - No confirmar cuentas de servicio de Firebase.
-- Configurar `ADMIN_EMAILS`, `ALLOWED_EMAILS` o `ALLOWED_EMAIL_DOMAINS` antes de usar datos reales.
+- Configurar `ADMIN_EMAILS` antes de usar datos reales. Solo esos correos pueden abrir el panel administrativo y descargar la base.
 - Rotar inmediatamente cualquier credencial expuesta.
 - Restringir la API key pública de Firebase a los dominios y APIs necesarias desde Google Cloud Console.
 - Utilizar una base PostgreSQL con cifrado en tránsito, pooling y copias de seguridad.

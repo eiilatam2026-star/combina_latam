@@ -5,12 +5,11 @@ import { AppLayout } from './layouts/AppLayout';
 import { AdminPanelPage } from './pages/AdminPanelPage';
 import { AuthPage } from './pages/AuthPage';
 import { DashboardPage } from './pages/DashboardPage';
-import { MyRecordsPage } from './pages/MyRecordsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { RegisterPatientPage } from './pages/RegisterPatientPage';
 import { WelcomePage } from './pages/WelcomePage';
 
-function ProtectedRoute({ children, requireAdmin = false }: { children: React.ReactNode; requireAdmin?: boolean }) {
+function AdminRoute({ children }: { children: React.ReactNode }) {
   const { user, authorized, isAdmin, loading } = useAuth();
 
   if (loading) {
@@ -21,8 +20,7 @@ function ProtectedRoute({ children, requireAdmin = false }: { children: React.Re
     );
   }
 
-  if (!user || !authorized) return <Navigate to="/auth" replace />;
-  if (requireAdmin && !isAdmin) return <Navigate to="/dashboard" replace />;
+  if (!user || !authorized || !isAdmin) return <Navigate to="/auth" replace />;
   return <>{children}</>;
 }
 
@@ -36,9 +34,9 @@ export default function App() {
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="auth" element={<AuthPage />} />
             <Route path="privacy" element={<PrivacyPage />} />
-            <Route path="register" element={<ProtectedRoute><RegisterPatientPage /></ProtectedRoute>} />
-            <Route path="records" element={<ProtectedRoute><MyRecordsPage /></ProtectedRoute>} />
-            <Route path="admin" element={<ProtectedRoute requireAdmin><AdminPanelPage /></ProtectedRoute>} />
+            <Route path="register" element={<RegisterPatientPage />} />
+            <Route path="records" element={<Navigate to="/register" replace />} />
+            <Route path="admin" element={<AdminRoute><AdminPanelPage /></AdminRoute>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

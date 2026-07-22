@@ -12,7 +12,7 @@ export const users = pgTable('users', {
   id: serial('id').primaryKey(),
   uid: text('uid').notNull().unique(), // Firebase Auth UID
   email: text('email').notNull(),
-  role: text('role').notNull().default('GUEST'), // ADMIN, COORDINATOR, INVESTIGATOR, GUEST
+  role: text('role').notNull().default('GUEST'), // ADMIN or GUEST
   createdAt: timestamp('created_at').defaultNow(),
 });
 
@@ -72,7 +72,7 @@ export const patientsAnonymized = pgTable('patients_anonymized', {
 export const registrations = pgTable('registrations', {
   id: serial('id').primaryKey(),
   patientId: integer('patient_id').references(() => patientsAnonymized.id, { onDelete: 'cascade' }).notNull(),
-  investigatorId: integer('investigator_id').references(() => users.id, { onDelete: 'cascade' }).notNull(), // Or investigators table
+  investigatorId: integer('investigator_id').references(() => users.id, { onDelete: 'set null' }),
   registrationDate: timestamp('registration_date').defaultNow(),
   status: text('status').default('DRAFT'), // DRAFT, SUBMITTED
   createdAt: timestamp('created_at').defaultNow(),

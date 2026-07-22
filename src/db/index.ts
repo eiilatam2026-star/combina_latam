@@ -12,7 +12,11 @@ declare global {
 }
 
 function buildPoolConfig(): pg.PoolConfig {
-  const connectionString = process.env.DATABASE_URL?.trim();
+  const connectionString = (
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.NEON_DATABASE_URL
+  )?.trim();
   const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
   const sslDisabled = process.env.DATABASE_SSL === 'false';
   const ssl = sslDisabled ? false : isProduction ? { rejectUnauthorized: false } : undefined;
@@ -30,7 +34,7 @@ function buildPoolConfig(): pg.PoolConfig {
   const { SQL_HOST, SQL_USER, SQL_PASSWORD, SQL_DB_NAME } = process.env;
   if (!SQL_HOST || !SQL_USER || !SQL_PASSWORD || !SQL_DB_NAME) {
     throw new Error(
-      'Database configuration missing. Set DATABASE_URL or SQL_HOST, SQL_USER, SQL_PASSWORD and SQL_DB_NAME.',
+      'Database configuration missing. Set DATABASE_URL, POSTGRES_URL or SQL_HOST, SQL_USER, SQL_PASSWORD and SQL_DB_NAME.',
     );
   }
 

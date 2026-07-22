@@ -5,10 +5,7 @@ import {
   Home, 
   BarChart2, 
   UserPlus, 
-  Files, 
-  Info, 
   ShieldCheck, 
-  HelpCircle, 
   LogOut,
   Menu,
   X,
@@ -17,22 +14,20 @@ import {
 import { cn } from '../lib/utils';
 
 export function AppLayout() {
-  const { user, authorized, isAdmin, logout } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navigation = [
     { name: 'Inicio', href: '/', icon: Home, roles: ['ALL'] },
     { name: 'Dashboard', href: '/dashboard', icon: BarChart2, roles: ['ALL'] },
-    { name: 'Registrar paciente', href: '/register', icon: UserPlus, roles: ['AUTH'] },
-    { name: 'Mis registros', href: '/records', icon: Files, roles: ['USER'] },
+    { name: 'Registrar paciente', href: '/register', icon: UserPlus, roles: ['ALL'] },
     { name: 'Base de Datos', href: '/admin', icon: Database, roles: ['ADMIN'] },
     { name: 'Privacidad y datos', href: '/privacy', icon: ShieldCheck, roles: ['ALL'] },
   ];
 
   const filteredNavigation = navigation.filter(item => {
     if (item.roles.includes('ALL')) return true;
-    if ((item.roles.includes('USER') || item.roles.includes('AUTH')) && user && authorized) return true;
     if (item.roles.includes('ADMIN') && isAdmin) return true;
     return false;
   });
@@ -73,7 +68,7 @@ export function AppLayout() {
             </nav>
           </div>
           
-          {user ? (
+          {user && isAdmin ? (
             <div className="p-4 border-t border-slate-800 bg-slate-950/50">
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 rounded-full bg-cyan-600 flex items-center justify-center font-bold text-sm uppercase text-white">
@@ -84,7 +79,7 @@ export function AppLayout() {
                     {user.email?.split('@')[0]}
                   </p>
                   <p className="text-[10px] text-slate-500 truncate">
-                    {isAdmin ? 'Administrador' : 'Médico Investigador'}
+                    Administrador
                   </p>
                 </div>
                 <button onClick={logout} className="ml-auto text-slate-400 hover:text-white" title="Cerrar sesión">
@@ -95,7 +90,7 @@ export function AppLayout() {
           ) : (
             <div className="p-4 border-t border-slate-800 bg-slate-950/50">
                <Link to="/auth" className="flex items-center justify-center w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium rounded transition-colors">
-                  Acceso investigadores
+                  Acceso administrador
                </Link>
             </div>
           )}
@@ -134,7 +129,7 @@ export function AppLayout() {
               );
             })}
             
-            {user ? (
+            {user && isAdmin ? (
               <button
                 onClick={() => { setMobileMenuOpen(false); logout(); }}
                 className="w-full text-left group flex items-center px-6 py-4 text-base font-medium rounded-md text-red-400 hover:bg-slate-800"
@@ -149,7 +144,7 @@ export function AppLayout() {
                 className="w-full text-left group flex items-center px-6 py-4 text-base font-medium rounded-md text-slate-300 hover:bg-slate-800"
               >
                 <ShieldCheck className="mr-4 h-6 w-6 opacity-70" />
-                Acceso investigadores
+                Acceso administrador
               </Link>
             )}
           </nav>

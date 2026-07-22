@@ -41,31 +41,8 @@ const parseList = (value?: string) =>
   );
 
 const adminEmails = () => parseList(process.env.ADMIN_EMAILS);
-const allowedEmails = () => parseList(process.env.ALLOWED_EMAILS);
-const allowedDomains = () => parseList(process.env.ALLOWED_EMAIL_DOMAINS);
-
 function isAdminEmail(email?: string | null): boolean {
   return adminEmails().has(normalizeEmail(email));
-}
-
-function isAuthorizedEmail(email?: string | null): boolean {
-  const normalized = normalizeEmail(email);
-  if (!normalized) return false;
-  if (isAdminEmail(normalized)) return true;
-
-  const emails = allowedEmails();
-  const domains = allowedDomains();
-  if (emails.size === 0 && domains.size === 0) return true;
-
-  const domain = normalized.split('@')[1] || '';
-  return emails.has(normalized) || domains.has(domain);
-}
-
-function requireAuthorized(req: AuthRequest, res: Response, next: NextFunction) {
-  if (!isAuthorizedEmail(req.user?.email)) {
-    return res.status(403).json({ error: 'Usuario no autorizado para registrar información.' });
-  }
-  next();
 }
 
 function requireAdmin(req: AuthRequest, res: Response, next: NextFunction) {
@@ -132,6 +109,9 @@ const patientPayloadSchema = z
     edadDiagnostico: z.coerce.number().int().min(0).max(120),
     tipoIdentificacion: z.string().trim().min(1, 'El tipo de identificación es obligatorio.').max(50),
     numeroIdentificacion: z.string().trim().min(3, 'La identificación es obligatoria.').max(100),
+    institucion: z.string().trim().min(2, 'La institución es obligatoria.').max(200),
+    medicoResponsable: z.string().trim().min(2, 'El nombre del médico es obligatorio.').max(200),
+    website: z.string().max(0).optional(),
   })
   .passthrough();
 
@@ -158,13 +138,12 @@ app.get('/api/ready', async (_req, res) => {
 app.post('/api/auth/sync', requireAuth, async (req: AuthRequest, res) => {
   try {
     if (!req.user) return res.status(401).json({ error: 'No user.' });
-
     const email = normalizeEmail(req.user.email);
-    if (!isAuthorizedEmail(email)) {
-      return res.status(403).json({ error: 'Este correo no está autorizado para acceder al registro.' });
+    if (!isAdminEmail(email)) {
+      return res.status(403).json({ error: 'Este correo no está autorizado para administrar el registro.' });
     }
 
-    const role = isAdminEmail(email) ? 'ADMIN' : 'INVESTIGATOR';
+    const role = 'ADMIN';
     const db = getDb();
     const [user] = await db
       .insert(users)
@@ -182,7 +161,7 @@ app.post('/api/auth/sync', requireAuth, async (req: AuthRequest, res) => {
   }
 });
 
-app.post('/api/patients', requireAuth, requireAuthorized, async (req: AuthRequest, res) => {
+app.post('/api/patients', async (req: Request, res) => {
   const parsed = patientPayloadSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({
@@ -192,8 +171,6 @@ app.post('/api/patients', requireAuth, requireAuthorized, async (req: AuthReques
   }
 
   try {
-    if (!req.user) return res.status(401).json({ error: 'No user.' });
-
     const {
       country,
       city,
@@ -203,6 +180,7 @@ app.post('/api/patients', requireAuth, requireAuthorized, async (req: AuthReques
       edadDiagnostico,
       tipoIdentificacion,
       numeroIdentificacion,
+      website: _website,
       ...clinicalData
     } = parsed.data;
 
@@ -218,16 +196,6 @@ app.post('/api/patients', requireAuth, requireAuthorized, async (req: AuthReques
 
     const db = getDb();
     const result = await db.transaction(async (tx) => {
-      const [investigator] = await tx
-        .select({ id: users.id })
-        .from(users)
-        .where(eq(users.uid, req.user!.uid))
-        .limit(1);
-
-      if (!investigator) {
-        throw new Error('El usuario no está sincronizado. Cierre sesión e ingrese nuevamente.');
-      }
-
       const [patient] = await tx
         .insert(patientsAnonymized)
         .values({
@@ -250,16 +218,16 @@ app.post('/api/patients', requireAuth, requireAuthorized, async (req: AuthReques
 
       await tx.insert(registrations).values({
         patientId: patient.id,
-        investigatorId: investigator.id,
+        investigatorId: null,
         status: 'SUBMITTED',
       });
 
       await tx.insert(auditLogs).values({
-        userId: investigator.id,
-        action: 'CREATE_PATIENT',
+        userId: null,
+        action: 'PUBLIC_CREATE_PATIENT',
         targetTable: 'patients_anonymized',
         targetId: patient.id,
-        changes: { country, city, ibdType },
+        changes: { country, city, ibdType, source: 'PUBLIC_FORM' },
       });
 
       return patient;
@@ -277,39 +245,6 @@ app.post('/api/patients', requireAuth, requireAuthorized, async (req: AuthReques
   }
 });
 
-app.get('/api/my-patients', requireAuth, requireAuthorized, async (req: AuthRequest, res) => {
-  try {
-    if (!req.user) return res.status(401).json({ error: 'No user.' });
-    const db = getDb();
-    const [dbUser] = await db
-      .select({ id: users.id })
-      .from(users)
-      .where(eq(users.uid, req.user.uid))
-      .limit(1);
-
-    if (!dbUser) return res.json([]);
-
-    const records = await db
-      .select({
-        id: patientsAnonymized.id,
-        code: patientsAnonymized.patientCode,
-        country: patientsAnonymized.country,
-        city: patientsAnonymized.city,
-        ibdType: diagnoses.ibdType,
-        createdAt: patientsAnonymized.createdAt,
-      })
-      .from(patientsAnonymized)
-      .innerJoin(registrations, eq(patientsAnonymized.id, registrations.patientId))
-      .leftJoin(diagnoses, eq(patientsAnonymized.id, diagnoses.patientId))
-      .where(eq(registrations.investigatorId, dbUser.id));
-
-    res.json(records);
-  } catch (error) {
-    console.error('Fetching investigator records failed:', error);
-    res.status(500).json({ error: 'Error consultando los registros.' });
-  }
-});
-
 app.get('/api/admin/patients', requireAuth, requireAdmin, async (_req: AuthRequest, res) => {
   try {
     const db = getDb();
@@ -323,6 +258,7 @@ app.get('/api/admin/patients', requireAuth, requireAdmin, async (_req: AuthReque
         sexAtBirth: patientsAnonymized.sexAtBirth,
         ibdType: diagnoses.ibdType,
         diagnosisYear: diagnoses.diagnosisYear,
+        clinicalData: patientsAnonymized.clinicalData,
         createdAt: patientsAnonymized.createdAt,
       })
       .from(patientsAnonymized)

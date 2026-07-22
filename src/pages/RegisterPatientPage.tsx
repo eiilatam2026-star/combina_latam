@@ -3,7 +3,6 @@ import { Check, ChevronRight, AlertCircle, Loader2 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useNavigate } from 'react-router';
 
-import { auth } from '../lib/firebase';
 import { formSectionsDef } from '../components/registration/FormStepsRegistry';
 
 export function RegisterPatientPage() {
@@ -71,16 +70,9 @@ export function RegisterPatientPage() {
     setIsSubmitting(true);
     setErrorMsg('');
     try {
-      const token = await auth.currentUser?.getIdToken();
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json'
-      };
-      if (!token) throw new Error('Debe iniciar sesión para registrar pacientes.');
-      headers['Authorization'] = `Bearer ${token}`;
-
       const res = await fetch('/api/patients', {
         method: 'POST',
-        headers,
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)
       });
       const resData = await res.json().catch(() => ({}));
@@ -109,26 +101,26 @@ export function RegisterPatientPage() {
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 mb-8 inline-block text-left">
             <p className="text-sm font-medium text-slate-500 mb-1">Código de identificación generado:</p>
             <p className="text-3xl font-bold text-cyan-600 tracking-wider font-mono">{patientCode}</p>
-            <p className="text-xs text-slate-400 mt-2">Guarde este código para futuras consultas o actualizaciones.</p>
+            <p className="text-xs text-slate-400 mt-2">Este código confirma que el registro fue recibido correctamente.</p>
           </div>
           
-          <div className="flex justify-center space-x-4">
-            <button 
+          <div className="flex flex-col sm:flex-row justify-center gap-3">
+            <button
               onClick={() => {
                 setSuccess(false);
                 setCurrentStep(0);
                 setFormData({});
                 setPatientCode('');
               }}
-              className="px-6 py-2.5 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Registrar otro
-            </button>
-            <button 
-              onClick={() => navigate('/records')}
               className="px-6 py-2.5 bg-cyan-600 text-white rounded-lg text-sm font-medium hover:bg-cyan-700"
             >
-              Ver mis registros
+              Registrar otro paciente
+            </button>
+            <button
+              onClick={() => navigate('/')}
+              className="px-6 py-2.5 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Volver al inicio
             </button>
           </div>
         </div>
@@ -143,7 +135,7 @@ export function RegisterPatientPage() {
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-slate-900">Registrar Nuevo Paciente</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Complete la información clínica. Todos los datos sensibles serán anonimizados automáticamente.
+          Complete el formulario y envíelo. No necesita crear una cuenta ni iniciar sesión. Los datos identificables del paciente no se almacenan.
         </p>
       </div>
 
@@ -189,6 +181,19 @@ export function RegisterPatientPage() {
           <h2 className="text-lg font-medium text-slate-900 mb-6">{formSectionsDef[currentStep].title}</h2>
           
           <CurrentStepComponent data={formData} update={handleInputChange} />
+
+          <div className="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true">
+            <label htmlFor="website">No complete este campo</label>
+            <input
+              id="website"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={formData.website || ''}
+              onChange={(event) => handleInputChange('website', event.target.value)}
+            />
+          </div>
 
           <div className="mt-10 flex justify-between pt-6 border-t border-slate-100">
             <button

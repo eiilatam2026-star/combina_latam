@@ -30,8 +30,8 @@ export function PrivacyPage() {
                 <Lock className="w-6 h-6 text-cyan-600 mb-3" />
                 <h3 className="font-semibold text-slate-900 mb-2">Datos protegidos</h3>
                 <p className="text-sm text-slate-600">
-                  Cada registro utiliza un código como COL-BOG-A1B2C3D4E5F6. El acceso a registros individuales requiere
-                  autenticación y autorización institucional.
+                  Cada registro utiliza un código como COL-BOG-A1B2C3D4E5F6. Los registros individuales y la descarga de la base
+                  están disponibles únicamente en el área administrativa autenticada.
                 </p>
               </div>
               <div className="bg-slate-50 p-5 rounded-xl border border-slate-100">
@@ -44,7 +44,7 @@ export function PrivacyPage() {
               </div>
             </div>
 
-            <h2 className="text-xl font-semibold text-slate-900 mb-4 mt-8">Responsabilidad del investigador</h2>
+            <h2 className="text-xl font-semibold text-slate-900 mb-4 mt-8">Responsabilidad del profesional que diligencia</h2>
             <p className="text-slate-600 mb-4 leading-relaxed">
               El profesional que registra la información debe contar con las autorizaciones éticas, institucionales y de
               consentimiento que correspondan según el protocolo y la normativa aplicable en cada país.
