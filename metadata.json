@@ -1,0 +1,8 @@
+{
+  "name": "COMBINA-LATAM",
+  "description": "Registro Clínico Multicéntrico Latinoamericano para pacientes con enfermedad inflamatoria intestinal (EII).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
