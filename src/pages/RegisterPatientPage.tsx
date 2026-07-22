@@ -72,7 +72,7 @@ export function RegisterPatientPage() {
     try {
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 30000);
-      const res = await fetch('/api/patients', {
+      const res = await fetch('/api?action=register-patient', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),

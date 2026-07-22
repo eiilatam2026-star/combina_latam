@@ -36,7 +36,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setLoading(true);
     setSyncError('');
     try {
-      const response = await fetch('/api/auth/session', {
+      const response = await fetch('/api?action=session', {
         method: 'GET',
         credentials: 'same-origin',
         cache: 'no-store',
@@ -62,7 +62,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const loginWithPassword = async (email: string, password: string) => {
     setSyncError('');
-    const response = await fetch('/api/auth/login', {
+    const response = await fetch('/api?action=login', {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
@@ -74,7 +74,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
-    await fetch('/api/auth/logout', {
+    await fetch('/api?action=logout', {
       method: 'POST',
       credentials: 'same-origin',
     }).catch(() => undefined);

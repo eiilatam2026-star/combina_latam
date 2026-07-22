@@ -13,7 +13,7 @@ Registro clínico multicéntrico para pacientes con enfermedad inflamatoria inte
 
 - Frontend: React + Vite.
 - Hosting: Vercel.
-- API: Vercel Functions independientes dentro de `api/`.
+- API: una única Vercel Function en `api/index.js`, llamada mediante `/api?action=...`.
 - Base de datos: PostgreSQL/Neon.
 - Autenticación administrativa: sesión firmada en cookie HttpOnly; no depende de Firebase.
 

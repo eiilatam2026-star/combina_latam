@@ -20,7 +20,7 @@ export function DashboardPage() {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 20000);
     try {
-      const response = await fetch('/api/dashboard/stats', {
+      const response = await fetch('/api?action=dashboard-stats', {
         cache: 'no-store',
         signal: controller.signal,
       });

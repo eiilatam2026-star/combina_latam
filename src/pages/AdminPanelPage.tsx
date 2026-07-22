@@ -43,7 +43,7 @@ export function AdminPanelPage() {
     try {
       setLoading(true);
       setError('');
-      const res = await fetch('/api/admin/patients', {
+      const res = await fetch('/api?action=admin-patients', {
         credentials: 'same-origin',
         cache: 'no-store',
       });
@@ -80,7 +80,7 @@ export function AdminPanelPage() {
   const handleDelete = async (id: number) => {
     if (!window.confirm('¿Está seguro de eliminar permanentemente este registro? Esta acción no se puede deshacer.')) return;
     try {
-      const res = await fetch(`/api/admin/patients/${id}`, {
+      const res = await fetch(`/api?action=admin-delete-patient&id=${encodeURIComponent(String(id))}`, {
         method: 'DELETE',
         credentials: 'same-origin',
       });

@@ -1,10 +1,10 @@
-# Correcciones v2.0.0
+# Correcciones de la versión 3.1
 
-- Se reemplazó Firebase Authentication por acceso administrativo con correo y contraseña configurados en Vercel.
-- Se implementó sesión segura mediante cookie HttpOnly firmada.
-- Se separaron las rutas API en funciones individuales de Vercel para evitar errores de invocación.
-- Se agregó creación automática de tablas PostgreSQL al primer uso.
-- Se mejoraron los mensajes de error de conexión, configuración y validación.
-- El dashboard ya no queda cargando indefinidamente: muestra ceros con una base vacía y un diagnóstico si la base falla.
-- El formulario público informa si falta DATABASE_URL o APP_SECRET.
-- Se mantuvo la descarga CSV para Excel y la eliminación administrativa de pacientes.
+- Se reemplazaron múltiples funciones anidadas por una sola función estable en `/api`.
+- Se eliminaron las reglas de rutas globales que podían devolver `index.html` en solicitudes de API.
+- Se cambiaron todas las llamadas del frontend a `/api?action=...`.
+- Se mantuvo el formulario público y el acceso exclusivo del administrador.
+- Se mantuvo la persistencia en PostgreSQL/Neon.
+- Se corrigió el dashboard para diferenciar base vacía, base no configurada y API no desplegada.
+- Se dejó el acceso por correo y contraseña sin dependencia de Firebase.
+- Se conservaron consulta, exportación CSV y eliminación administrativa.

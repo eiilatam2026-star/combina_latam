@@ -1,4 +1,4 @@
--- COMBINA-LATAM v2
+-- COMBINA-LATAM v3.1
 -- Este script es opcional: la aplicación crea y ajusta estas tablas automáticamente.
 
 BEGIN;
@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS patients_anonymized (
   clinical_data JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE patients_anonymized ADD COLUMN IF NOT EXISTS patient_code TEXT;
 ALTER TABLE patients_anonymized ADD COLUMN IF NOT EXISTS identity_fingerprint TEXT;
 ALTER TABLE patients_anonymized ADD COLUMN IF NOT EXISTS year_of_birth INTEGER;
 ALTER TABLE patients_anonymized ADD COLUMN IF NOT EXISTS sex_at_birth TEXT;
@@ -25,6 +26,8 @@ UPDATE patients_anonymized
 SET identity_fingerprint = UPPER(MD5(RANDOM()::text || CLOCK_TIMESTAMP()::text || id::text))
 WHERE identity_fingerprint IS NULL OR identity_fingerprint = '';
 ALTER TABLE patients_anonymized ALTER COLUMN identity_fingerprint SET NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_patients_patient_code
+  ON patients_anonymized(patient_code);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_patients_identity_fingerprint
   ON patients_anonymized(identity_fingerprint);
 
@@ -35,6 +38,7 @@ CREATE TABLE IF NOT EXISTS diagnoses (
   diagnosis_year INTEGER,
   age_at_diagnosis INTEGER
 );
+ALTER TABLE diagnoses ADD COLUMN IF NOT EXISTS patient_id INTEGER;
 ALTER TABLE diagnoses ADD COLUMN IF NOT EXISTS ibd_type TEXT;
 ALTER TABLE diagnoses ADD COLUMN IF NOT EXISTS diagnosis_year INTEGER;
 ALTER TABLE diagnoses ADD COLUMN IF NOT EXISTS age_at_diagnosis INTEGER;
