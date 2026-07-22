@@ -1,5 +1,5 @@
 import { cn } from "../lib/utils";
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { 
   Users, Activity, Globe, MapPin, Building, Calendar, ArrowUpRight, CheckCircle, Shield
 } from 'lucide-react';
@@ -11,15 +11,66 @@ import { MapContainer, TileLayer, CircleMarker, Tooltip } from 'react-leaflet';
 
 export function DashboardPage() {
   const [stats, setStats] = useState<any>(null);
-  
-  useEffect(() => {
-    fetch('/api/dashboard/stats')
-      .then(res => res.json())
-      .then(data => setStats(data));
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadStats = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch('/api/dashboard/stats', {
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('La función del dashboard no respondió correctamente en Vercel.');
+      }
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || 'No fue posible consultar el dashboard.');
+      setStats(payload);
+    } catch (loadError: any) {
+      setStats(null);
+      setError(
+        loadError?.name === 'AbortError'
+          ? 'La consulta tardó demasiado. Revise la conexión de la base de datos.'
+          : loadError?.message || 'No fue posible cargar el dashboard.',
+      );
+    } finally {
+      window.clearTimeout(timeout);
+      setLoading(false);
+    }
   }, []);
 
-  if (!stats) {
+  useEffect(() => {
+    loadStats();
+  }, [loadStats]);
+
+  if (loading) {
     return <div className="p-8 text-center text-slate-500">Cargando dashboard...</div>;
+  }
+
+  if (error || !stats) {
+    return (
+      <div className="p-6 sm:p-8">
+        <div className="max-w-2xl mx-auto bg-amber-50 border border-amber-200 rounded-xl p-6 text-center">
+          <h2 className="text-lg font-semibold text-amber-900">Dashboard temporalmente no disponible</h2>
+          <p className="mt-2 text-sm text-amber-800">{error || 'No se recibieron estadísticas.'}</p>
+          <p className="mt-2 text-xs text-amber-700">
+            Cuando la base esté conectada y todavía no haya pacientes, este panel mostrará todos los indicadores en cero.
+          </p>
+          <button
+            type="button"
+            onClick={loadStats}
+            className="mt-4 px-4 py-2 rounded-lg bg-amber-900 text-white text-sm font-medium hover:bg-amber-800"
+          >
+            Reintentar
+          </button>
+        </div>
+      </div>
+    );
   }
 
   // Chart data based on actual stats

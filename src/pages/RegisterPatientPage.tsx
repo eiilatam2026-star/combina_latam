@@ -70,17 +70,31 @@ export function RegisterPatientPage() {
     setIsSubmitting(true);
     setErrorMsg('');
     try {
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 30000);
       const res = await fetch('/api/patients', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(formData),
+        signal: controller.signal,
       });
-      const resData = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(resData.error || 'Error al registrar en la base de datos');
+      window.clearTimeout(timeout);
+
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('La función de guardado no respondió correctamente. Revise el despliegue de las funciones API en Vercel.');
+      }
+      const resData = await res.json();
+      if (!res.ok) throw new Error(resData.error || 'Error al registrar en la base de datos.');
+      if (!resData.code) throw new Error('El servidor no devolvió el código del paciente.');
       setPatientCode(resData.code);
       setSuccess(true);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Error desconocido');
+      if (err?.name === 'AbortError') {
+        setErrorMsg('La solicitud tardó demasiado. Verifique la conexión de la base de datos en Vercel.');
+      } else {
+        setErrorMsg(err?.message || 'Error desconocido');
+      }
     } finally {
       setIsSubmitting(false);
     }

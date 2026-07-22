@@ -1,101 +1,99 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import {
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signOut,
-  type User,
-} from 'firebase/auth';
-import { auth } from '../lib/firebase';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
-type UserRole = 'ADMIN' | null;
+type AdminSession = {
+  email: string;
+  role: 'ADMIN';
+};
 
 interface AuthContextType {
-  user: User | null;
+  user: AdminSession | null;
   loading: boolean;
   authorized: boolean;
-  role: UserRole;
+  role: 'ADMIN' | null;
   isAdmin: boolean;
   syncError: string;
   loginWithPassword: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  refreshSession: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({} as AuthContextType);
 
+async function parseApiResponse(response: Response): Promise<any> {
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error('La función de autenticación no respondió correctamente en Vercel.');
+  }
+  return response.json();
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AdminSession | null>(null);
   const [loading, setLoading] = useState(true);
-  const [authorized, setAuthorized] = useState(false);
-  const [role, setRole] = useState<UserRole>(null);
   const [syncError, setSyncError] = useState('');
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      setLoading(true);
-      setUser(firebaseUser);
-      setAuthorized(false);
-      setRole(null);
-      setSyncError('');
-
-      if (!firebaseUser) {
-        setLoading(false);
-        return;
+  const refreshSession = useCallback(async () => {
+    setLoading(true);
+    setSyncError('');
+    try {
+      const response = await fetch('/api/auth/session', {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      const payload = await parseApiResponse(response);
+      if (payload.authenticated) {
+        setUser({ email: payload.email, role: 'ADMIN' });
+      } else {
+        setUser(null);
+        if (payload.configurationError) setSyncError(payload.configurationError);
       }
-
-      try {
-        const token = await firebaseUser.getIdToken();
-        const response = await fetch('/api/auth/sync', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const payload = await response.json().catch(() => ({}));
-
-        if (!response.ok) {
-          throw new Error(payload.error || 'No fue posible validar el acceso.');
-        }
-
-        setAuthorized(Boolean(payload.authorized));
-        setRole(payload.role === 'ADMIN' ? 'ADMIN' : null);
-      } catch (error: any) {
-        console.error('Failed to synchronize user:', error);
-        setAuthorized(false);
-        setRole(null);
-        setSyncError(error?.message || 'No fue posible validar el acceso.');
-      } finally {
-        setLoading(false);
-      }
-    });
-
-    return unsubscribe;
+    } catch (error: any) {
+      setUser(null);
+      setSyncError(error?.message || 'No fue posible validar la sesión administrativa.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    refreshSession();
+  }, [refreshSession]);
 
   const loginWithPassword = async (email: string, password: string) => {
     setSyncError('');
-    const normalizedEmail = email.trim().toLowerCase();
-    if (!normalizedEmail || !password) {
-      throw new Error('Ingrese el correo y la contraseña de administración.');
-    }
-    await signInWithEmailAndPassword(auth, normalizedEmail, password);
+    const response = await fetch('/api/auth/login', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const payload = await parseApiResponse(response);
+    if (!response.ok) throw new Error(payload.error || 'No fue posible iniciar sesión.');
+    setUser({ email: payload.email, role: 'ADMIN' });
   };
 
   const logout = async () => {
-    await signOut(auth);
-    setAuthorized(false);
-    setRole(null);
+    await fetch('/api/auth/logout', {
+      method: 'POST',
+      credentials: 'same-origin',
+    }).catch(() => undefined);
+    setUser(null);
   };
 
   const value = useMemo<AuthContextType>(
     () => ({
       user,
       loading,
-      authorized,
-      role,
-      isAdmin: role === 'ADMIN',
+      authorized: Boolean(user),
+      role: user?.role || null,
+      isAdmin: user?.role === 'ADMIN',
       syncError,
       loginWithPassword,
       logout,
+      refreshSession,
     }),
-    [user, loading, authorized, role, syncError],
+    [user, loading, syncError, refreshSession],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

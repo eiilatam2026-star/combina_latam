@@ -1,7 +1,7 @@
 {
   "name": "combina-latam",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "engines": {
     "node": ">=22.22.0 <23"
@@ -13,10 +13,7 @@
     "build:local": "npm run build && npm run build:server",
     "start": "node scripts/start-production.cjs",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true});require('fs').rmSync('dist-server',{recursive:true,force:true})\"",
-    "lint": "tsc --noEmit",
-    "db:push": "drizzle-kit push --config=src/db/drizzle.config.ts",
-    "db:generate": "drizzle-kit generate --config=src/db/drizzle.config.ts",
-    "db:studio": "drizzle-kit studio --config=src/db/drizzle.config.ts"
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",

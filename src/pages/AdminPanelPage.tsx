@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Download, Trash2, Database, AlertCircle, Search } from 'lucide-react';
-import { auth } from '../lib/firebase';
 
 type PatientRecord = {
   id: number;
@@ -44,10 +43,9 @@ export function AdminPanelPage() {
     try {
       setLoading(true);
       setError('');
-      const token = await auth.currentUser?.getIdToken();
-      if (!token) throw new Error('La sesión administrativa no está disponible.');
       const res = await fetch('/api/admin/patients', {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'same-origin',
+        cache: 'no-store',
       });
       const payload = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(payload.error || 'Error al cargar datos.');
@@ -82,11 +80,9 @@ export function AdminPanelPage() {
   const handleDelete = async (id: number) => {
     if (!window.confirm('¿Está seguro de eliminar permanentemente este registro? Esta acción no se puede deshacer.')) return;
     try {
-      const token = await auth.currentUser?.getIdToken();
-      if (!token) throw new Error('La sesión administrativa no está disponible.');
       const res = await fetch(`/api/admin/patients/${id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'same-origin',
       });
       const payload = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(payload.error || 'Error al eliminar.');

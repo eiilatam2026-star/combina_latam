@@ -1,1 +1,1 @@
-export { default } from '../src/server/app.ts';
+export { default } from './health.ts';

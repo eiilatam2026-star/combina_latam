@@ -1,18 +1,8 @@
 # Seguridad
 
-COMBINA-LATAM procesa información clínica seudonimizada. No publique vulnerabilidades, credenciales o datos de pacientes en Issues de GitHub.
-
-## Reglas mínimas
-
-- Mantener el repositorio privado.
-- No confirmar archivos `.env*` salvo `.env.example`.
-- No confirmar cuentas de servicio de Firebase.
-- Configurar `ADMIN_EMAILS` antes de usar datos reales. Solo esos correos pueden abrir el panel administrativo y descargar la base.
-- Rotar inmediatamente cualquier credencial expuesta.
-- Restringir la API key pública de Firebase a los dominios y APIs necesarias desde Google Cloud Console.
-- Utilizar una base PostgreSQL con cifrado en tránsito, pooling y copias de seguridad.
-- No cambiar `PATIENT_HASH_SECRET` sin un plan de migración documentado.
-
-## Reporte
-
-Las vulnerabilidades deben comunicarse de manera privada al responsable técnico del proyecto y no mediante un Issue público.
+- No suba `.env`, `.env.local`, credenciales, contraseñas ni cadenas de conexión a GitHub.
+- Mantenga el repositorio privado.
+- La identificación del paciente no se almacena literalmente. Se utiliza como entrada para una huella HMAC-SHA-256 firmada con `APP_SECRET`.
+- La sesión administrativa se guarda en una cookie HttpOnly, Secure en producción y SameSite=Strict.
+- Cambie `ADMIN_PASSWORD` y `APP_SECRET` si sospecha exposición.
+- Antes de usar datos reales, valide el cumplimiento ético, jurídico y de protección de datos aplicable.

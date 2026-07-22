@@ -1,28 +1,21 @@
-# Activación del acceso único de administración
+# Configuración del administrador
 
-## Cuenta autorizada
+La autenticación administrativa ya no usa Firebase. Funciona con una sesión segura HttpOnly creada por las funciones de Vercel.
 
-Use el correo configurado en estas dos variables de Vercel:
+## Variables obligatorias en Vercel
 
-```env
-ADMIN_EMAILS="eiilatam2026@gmail.com"
-VITE_ADMIN_EMAIL="eiilatam2026@gmail.com"
-```
+En `Project > Settings > Environment Variables` agregue:
 
-## Firebase
+- `ADMIN_EMAIL`: correo único autorizado.
+- `ADMIN_PASSWORD`: contraseña administrativa de al menos 14 caracteres.
+- `APP_SECRET`: cadena aleatoria de al menos 32 caracteres.
 
-1. Firebase Console → Authentication → Sign-in method.
-2. Active **Email/Password**.
-3. Authentication → Users → Add user.
-4. Ingrese el correo administrador y una contraseña fuerte.
-5. No active Email Link si no lo va a utilizar.
+Marque las tres variables para **Production**, **Preview** y **Development** y después ejecute **Redeploy**.
 
-## Comprobación
+## Comportamiento
 
-1. Abra `/auth`.
-2. Ingrese la contraseña.
-3. Debe redirigir a `/admin`.
-4. Si aparece “cuenta sin autorización”, verifique `ADMIN_EMAILS` y vuelva a desplegar.
-5. Si aparece `auth/operation-not-allowed`, habilite Email/Password en Firebase.
-
-La contraseña se administra en Firebase y no debe quedar escrita en el repositorio, en `.env` ni en Vercel.
+- El formulario de pacientes es público.
+- Solo el administrador puede ingresar a `/auth` y `/admin`.
+- La contraseña nunca se guarda en GitHub ni se envía por correo.
+- La sesión se conserva en una cookie `HttpOnly`, `SameSite=Strict` y `Secure` en producción.
+- La sesión vence después de 8 horas.
